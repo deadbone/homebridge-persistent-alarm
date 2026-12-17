@@ -2,10 +2,10 @@
   "name": "homebridge-persistent-alarm",
   "displayName": "Persistent Alarm",
   "type": "module",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "private": false,
   "description": "Homebridge plugin for persistent absolute-time scheduled alarms.",
-  "author": "Thierry Lubrez",
+  "author": "deadbone",
   "license": "Apache-2.0",
   "homepage": "https://github.com/deadbone/homebridge-persistent-alarm#readme",
   "repository": {

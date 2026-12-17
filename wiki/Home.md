@@ -22,8 +22,7 @@ This Homebridge plugin provides persistent absolute-time HomeKit alarms. A trigg
 
 ### Compatibility
 
-- Homebridge `^1.6.0 || ^2.0.0`.
-- Node.js `^22.12.0 || ^24.0.0 || ^26.0.0`. Node.js 26 requires Homebridge 2.5.0 or later.
+- Check `engines` in [`package.json`](https://github.com/deadbone/homebridge-persistent-alarm/blob/main/package.json) for supported Homebridge and Node.js releases. Use a Node.js release supported by your Homebridge installation.
 - Plugin type: dynamic platform.
 - Module format: ESM.
 
@@ -63,8 +62,7 @@ Ce plugin Homebridge fournit des alarmes HomeKit persistantes basees sur des dat
 
 ### Compatibilite
 
-- Homebridge `^1.6.0 || ^2.0.0`.
-- Node.js `^22.12.0 || ^24.0.0 || ^26.0.0`. Node.js 26 nécessite Homebridge 2.5.0 ou une version ultérieure.
+- Consultez `engines` dans [`package.json`](https://github.com/deadbone/homebridge-persistent-alarm/blob/main/package.json) pour connaître les versions de Homebridge et de Node.js prises en charge. Choisissez une version de Node.js compatible avec votre installation Homebridge.
 - Type de plugin : plateforme dynamique.
 - Format de module : ESM.
 
