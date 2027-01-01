@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027-01-01 — Alarm startup and recovery (beta)
+
+- Skip invalid alarms without stopping Homebridge. Keep their cached accessories and saved schedules. Explain the positive delay requirement in settings.
+- Give the home hub 60 seconds to reconnect before emitting one event for overdue occurrences.
+- Recheck absolute deadlines every 30 seconds to account for clock corrections.
+- Schedule the motion reset before writing to disk.
+- Continue restoring other alarms after a restoration error.
+
 ## 2027-01-01 — Homebridge transport metadata
 
 - Add the `supports-hap` npm keyword so Homebridge can identify the plugin's HomeKit transport. Runtime behavior and configuration are unchanged.

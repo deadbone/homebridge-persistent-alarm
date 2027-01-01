@@ -12,44 +12,50 @@ export class ConfigValidationError extends Error {
   }
 }
 
-export function normalizeConfig(input: unknown): NormalizedPlatformConfig {
-  if (!isRecord(input)) {
-    return EMPTY_CONFIG;
-  }
+type ReportInvalid = (error: ConfigValidationError, alarmId?: string) => void;
 
-  if (input.platform !== 'PersistentAlarm') {
-    throw new ConfigValidationError(['platform must be PersistentAlarm']);
+export function normalizeConfig(
+  input: unknown,
+  report: ReportInvalid = (error) => { throw error; },
+): NormalizedPlatformConfig {
+  if (!isRecord(input) || input.platform !== 'PersistentAlarm') {
+    report(new ConfigValidationError(['platform must be PersistentAlarm']));
+    return EMPTY_CONFIG;
   }
 
   const issues: string[] = [];
   const name = optionalString(input.name, DEFAULTS.platformName, 'name', issues);
   const debug = optionalBoolean(input.debug, DEFAULTS.debug, 'debug', issues);
-  const alarms = normalizeAlarms(input.alarms, issues);
-
   if (issues.length > 0) {
-    throw new ConfigValidationError(issues);
+    report(new ConfigValidationError(issues));
   }
-
+  const alarms = normalizeAlarms(input.alarms, report);
   return { platform: 'PersistentAlarm', name, debug, alarms };
 }
 
-function normalizeAlarms(value: unknown, issues: string[]): readonly NormalizedAlarmConfig[] {
+function normalizeAlarms(value: unknown, report: ReportInvalid): readonly NormalizedAlarmConfig[] {
   if (value === undefined) {
     return [];
   }
   if (!Array.isArray(value)) {
-    issues.push('alarms must be an array');
+    report(new ConfigValidationError(['alarms must be an array']));
     return [];
   }
 
   const ids = new Set<string>();
-  return value.map((alarm: AlarmConfig, index) => {
+  const alarms: NormalizedAlarmConfig[] = [];
+  for (const [index, entry] of value.entries()) {
     const label = `alarms[${index}]`;
+    if (!isRecord(entry)) {
+      report(new ConfigValidationError([`${label} must be an object`]));
+      continue;
+    }
+    const alarm: AlarmConfig = entry;
+    const issues: string[] = [];
     const id = cleanId(alarm.id, `${label}.id`, issues);
     if (ids.has(id)) {
       issues.push(`${label}.id must be unique`);
     }
-    ids.add(id);
 
     const delaySeconds = normalizeDuration(alarm.delay, `${label}.delay`, issues);
     const motionDurationSeconds = boundedInteger(alarm.motionDurationSeconds, 1, 24 * 60 * 60, `${label}.motionDurationSeconds`, issues);
@@ -62,7 +68,7 @@ function normalizeAlarms(value: unknown, issues: string[]): readonly NormalizedA
 
     const name = cleanRequiredString(alarm.name, `${label}.name`, issues);
 
-    return {
+    const normalized: NormalizedAlarmConfig = {
       id,
       name,
       delaySeconds,
@@ -75,7 +81,14 @@ function normalizeAlarms(value: unknown, issues: string[]): readonly NormalizedA
       },
       accessoryNames: normalizeAccessoryNames(alarm.accessoryNames, name, label, issues),
     };
-  });
+    if (issues.length > 0) {
+      report(new ConfigValidationError(issues), ID_PATTERN.test(id) ? id : undefined);
+      continue;
+    }
+    ids.add(id);
+    alarms.push(normalized);
+  }
+  return alarms;
 }
 
 function normalizeAccessoryNames(value: unknown, alarmName: string, label: string, issues: string[]) {

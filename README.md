@@ -61,7 +61,9 @@ npm link
 
 ## Homebridge UI configuration
 
-Each alarm needs a stable `id`, a HomeKit `name`, `delay`, `motionDurationSeconds`, and `repeatMode`.
+Each alarm needs a stable `id`, a HomeKit `name`, `delay`, `motionDurationSeconds`, and `repeatMode`. The total delay must be greater than zero.
+
+The plugin logs and skips invalid entries, keeping their cached accessories and saved schedules. For duplicate IDs, the first valid entry runs. If an ID cannot be identified, cleanup waits until the configuration is corrected.
 
 Duration fields are split for easier Homebridge UI entry:
 
@@ -127,11 +129,11 @@ The persisted state stores ISO dates, repeat settings captured when the schedule
 
 ## Restart recovery
 
-Future triggers are restored from persisted absolute dates. If the motion sensor was active before shutdown and `sensorActiveUntil` is still in the future, the sensor is restored to Motion Detected until that date.
+Future triggers are restored from persisted absolute dates. If the motion sensor was active before shutdown and `sensorActiveUntil` is still in the future, the sensor is restored to Motion Detected until that date. A restoration error is logged for the affected alarm and the others continue to load.
 
 ## Missed triggers
 
-If a scheduled time passed while Homebridge was offline, the plugin emits at most one immediate motion event at startup, advances the completed trigger count using the theoretical cadence, and schedules the next theoretical trigger if the repeat mode still allows one.
+If a schedule is already due when Homebridge starts, the plugin waits 60 seconds for the home hub to reconnect. It then emits one motion event for all occurrences due by that time and keeps the original repeat cadence. Reset cancels the pending event. Starting a new schedule replaces it.
 
 ## Repeat modes
 
@@ -281,7 +283,9 @@ npm link
 
 ## Configuration Homebridge UI
 
-Chaque alarme demande un `id` stable, un `name`, `delay`, `motionDurationSeconds` et `repeatMode`.
+Chaque alarme demande un `id` stable, un `name`, `delay`, `motionDurationSeconds` et `repeatMode`. Le délai total doit être strictement positif.
+
+Le plugin signale les erreurs dans le journal et ignore les entrées invalides en conservant leurs accessoires en cache et leurs programmations. En cas de doublon, il utilise la première entrée valide. Si un identifiant est illisible ou absent, le nettoyage attend la correction de la configuration.
 
 Les champs de duree sont separes pour faciliter la saisie dans Homebridge UI:
 
@@ -317,11 +321,11 @@ L'etat persistant contient des dates ISO, les parametres de repetition captures 
 
 ## Recuperation apres redemarrage
 
-Les declenchements futurs sont restaures depuis les dates absolues. Si le detecteur etait actif et que `sensorActiveUntil` est encore dans le futur, il revient immediatement a Motion Detected jusqu'a cette date.
+Les declenchements futurs sont restaures depuis les dates absolues. Si le detecteur etait actif et que `sensorActiveUntil` est encore dans le futur, il revient immediatement a Motion Detected jusqu'a cette date. En cas d’erreur de restauration, le journal indique l’alarme concernée et le chargement des autres alarmes continue.
 
 ## Declenchements manques
 
-Si une heure programmee est passee pendant un arret, le plugin emet au maximum un evenement Motion immediat au demarrage, avance les compteurs selon la cadence theorique, puis programme la prochaine occurrence s'il en reste.
+Si une alarme est déjà arrivée à échéance au démarrage de Homebridge, le plugin attend 60 secondes pour laisser le concentrateur se reconnecter. Il émet ensuite un seul événement de mouvement pour toutes les échéances écoulées et conserve la cadence initiale des répétitions. Reset annule ce rattrapage. Une nouvelle programmation le remplace.
 
 ## Modes de repetition
 

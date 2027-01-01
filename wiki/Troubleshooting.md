@@ -2,7 +2,9 @@
 
 Check unique IDs, valid repeat mode, positive durations, and a `delay` greater than zero. Enable `debug` for operational logs.
 
-## Child bridge fails to start
+## An alarm is skipped at startup
+
+The plugin skips invalid entries and keeps their saved schedules and cached accessories. For duplicate IDs it uses the first valid entry. If an ID is missing or malformed, cleanup is deferred. Correct the settings and restart Homebridge.
 
 Check the Homebridge log for `Invalid PersistentAlarm configuration`. Common causes:
 
@@ -10,7 +12,7 @@ Check the Homebridge log for `Invalid PersistentAlarm configuration`. Common cau
 - missing `delay`;
 - `delay` set to all zeros;
 - unsupported `repeatMode`;
-- `repeatMode: "count"` with `repeatCount` missing or lower than 1.
+- `repeatMode: "count"` with `repeatCount` lower than 1.
 
 Example valid delay:
 
@@ -56,7 +58,9 @@ Use a short delay:
 
 Verifiez les IDs uniques, le mode de repetition, les durees positives et un `delay` superieur a zero. Activez `debug` pour plus de logs.
 
-## Le child bridge ne demarre pas
+## Une alarme est ignorée au démarrage
+
+Le plugin ignore les entrées invalides et conserve leurs programmations et accessoires en cache. En cas de doublon, il utilise la première entrée valide. Un identifiant absent ou invalide reporte le nettoyage. Corrigez la configuration puis redémarrez Homebridge.
 
 Regardez le log Homebridge pour `Invalid PersistentAlarm configuration`. Causes frequentes:
 
@@ -64,7 +68,7 @@ Regardez le log Homebridge pour `Invalid PersistentAlarm configuration`. Causes 
 - `delay` manquant;
 - `delay` avec toutes les valeurs a zero;
 - `repeatMode` non supporte;
-- `repeatMode: "count"` avec `repeatCount` manquant ou inferieur a 1.
+- `repeatMode: "count"` avec `repeatCount` inferieur a 1.
 
 Exemple de delai valide:
 

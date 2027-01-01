@@ -11,6 +11,20 @@ describe('AlarmScheduler', () => {
     vi.useRealTimers();
   });
 
+  it('detects an advanced wall clock within 30 seconds without firing early', async () => {
+    const clock = new ManualClock();
+    const onDue = vi.fn();
+    const scheduler = new AlarmScheduler(clock, onDue);
+    scheduler.schedule(new Date(clock.now().getTime() + 3_600_000));
+    clock.advance(30);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(onDue).not.toHaveBeenCalled();
+    clock.advance(3600);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(onDue).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('reports async due-handler errors without leaking rejected timer promises', async () => {
     const clock = new ManualClock();
     const onError = vi.fn();

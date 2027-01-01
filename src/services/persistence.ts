@@ -22,7 +22,7 @@ export class PersistentAlarmStore {
     return join(this.storageDirectory, PERSISTENCE_FILE_NAME);
   }
 
-  public async load(configuredAlarmIds: readonly string[]): Promise<void> {
+  public async load(configuredAlarmIds: readonly string[] | null): Promise<void> {
     try {
       const raw = await readFile(this.filePath, 'utf8');
       this.state = validateState(JSON.parse(raw), this.logger);
@@ -35,6 +35,10 @@ export class PersistentAlarmStore {
       this.state = { schemaVersion: 1, alarms: {} };
     }
 
+    // A malformed configuration cannot reliably identify removed alarms.
+    if (configuredAlarmIds === null) {
+      return;
+    }
     const configuredIds = new Set(configuredAlarmIds);
     const activeAlarms: Record<string, AlarmPersistentState> = {};
     for (const [alarmId, alarmState] of Object.entries(this.state.alarms)) {

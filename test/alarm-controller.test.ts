@@ -133,18 +133,56 @@ describe('AlarmController', () => {
     expect(second.countdown).toHaveBeenCalledWith('2026-07-21T08:01:00.000Z', 60);
   });
 
-  it('emits one immediate event for missed triggers and advances repeat state', async () => {
-    const first = await createHarness({ repeatMode: 'count', repeatCount: 3 });
+  it('waits a minute and coalesces missed triggers including occurrences during recovery', async () => {
+    const first = await createHarness({ repeatMode: 'count', repeatCount: 4 });
     await first.controller.trigger();
+    first.controller.stop();
 
-    const second = await createHarness({ repeatMode: 'count', repeatCount: 3 }, first.directory);
+    const second = await createHarness({}, first.directory);
     second.clock.set('2026-07-21T08:02:30.000Z');
+    const due = vi.spyOn(second.controller, 'checkTrigger');
     await second.controller.restore();
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(second.motion).not.toHaveBeenCalledWith(true);
+    expect(second.controller.getState().triggerAt).toBe('2026-07-21T08:01:00.000Z');
 
-    expect(second.motion).toHaveBeenLastCalledWith(true);
-    expect(second.controller.getState().completedTriggers).toBe(2);
-    expect(second.controller.getState().triggerAt).toBe('2026-07-21T08:03:00.000Z');
-    expect(second.countdown).toHaveBeenLastCalledWith('2026-07-21T08:03:00.000Z', 60);
+    second.clock.advance(60);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(due).toHaveBeenCalledOnce();
+    await due.mock.results[0]?.value;
+    expect(second.motion.mock.calls).toEqual([[false], [true]]);
+    expect(second.controller.getState().completedTriggers).toBe(3);
+    expect(second.controller.getState().triggerAt).toBe('2026-07-21T08:04:00.000Z');
+    expect(second.countdown).toHaveBeenLastCalledWith('2026-07-21T08:04:00.000Z', 60);
+  });
+
+  it.each(['cancel', 'stop', 'trigger'] as const)('clears pending recovery on %s', async (action) => {
+    const harness = await createHarness({ delaySeconds: 120 });
+    await harness.controller.trigger();
+    harness.controller.stop();
+    harness.clock.advance(120);
+    await harness.controller.restore();
+    const due = vi.spyOn(harness.controller, 'checkTrigger');
+    await harness.controller[action]();
+    harness.clock.advance(60);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(due).not.toHaveBeenCalled();
+    expect(harness.motion).not.toHaveBeenCalledWith(true);
+  });
+
+  it('turns motion off on time even when the motion save fails', async () => {
+    const harness = await createHarness();
+    await harness.controller.trigger();
+    harness.clock.advance(60);
+    vi.spyOn(harness.store, 'setAlarm').mockRejectedValueOnce(new Error('disk full'));
+    await expect(harness.controller.checkTrigger()).rejects.toThrow('disk full');
+    expect(harness.motion).toHaveBeenLastCalledWith(true);
+    const reset = vi.spyOn(harness.controller, 'checkSensor');
+    harness.clock.advance(10);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(reset).toHaveBeenCalledOnce();
+    await reset.mock.results[0]?.value;
+    expect(harness.motion).toHaveBeenLastCalledWith(false);
   });
 
   async function createHarness(overrides = {}, existingDirectory?: string) {

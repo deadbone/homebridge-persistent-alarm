@@ -3,7 +3,7 @@ import { CancelResetSwitchAccessory } from './accessories/cancel-reset-switch.js
 import { CountdownValveAccessory } from './accessories/countdown-valve.js';
 import { MotionSensorAccessory } from './accessories/motion-sensor.js';
 import { TriggerSwitchAccessory } from './accessories/trigger-switch.js';
-import { ConfigValidationError, normalizeConfig } from './config/validation.js';
+import { normalizeConfig } from './config/validation.js';
 import type { NormalizedAlarmConfig, NormalizedPlatformConfig } from './config/types.js';
 import { SystemClock } from './services/clock.js';
 import { AlarmController } from './services/alarm-controller.js';
@@ -24,6 +24,8 @@ export class PersistentAlarmPlatform implements DynamicPlatformPlugin {
   public readonly logger: PluginLogger;
   public readonly configData: NormalizedPlatformConfig;
   public readonly store: PersistentAlarmStore;
+  private readonly skippedIds = new Set<string>();
+  private deferCleanup = false;
   private readonly clock = new SystemClock();
   private readonly controllers = new Map<string, AlarmController>();
   private readonly triggerAccessories = new Map<string, TriggerSwitchAccessory>();
@@ -36,14 +38,16 @@ export class PersistentAlarmPlatform implements DynamicPlatformPlugin {
     public readonly config: PlatformConfig,
     public readonly api: API,
   ) {
-    try {
-      this.configData = normalizeConfig(config);
-    } catch (error) {
-      if (error instanceof ConfigValidationError) {
+    this.configData = normalizeConfig(config, (error, id) => {
+      if (id) {
+        this.skippedIds.add(id);
+        log.error('[%s] %s', id, error.message);
+      } else {
+        // An unidentified entry may belong to any saved alarm.
+        this.deferCleanup = true;
         log.error(error.message);
       }
-      throw error;
-    }
+    });
 
     this.logger = new PluginLogger(log, this.configData.debug);
     this.store = new PersistentAlarmStore(resolvePersistenceDirectory(api), this.logger);
@@ -69,7 +73,8 @@ export class PersistentAlarmPlatform implements DynamicPlatformPlugin {
   }
 
   private async registerConfiguredAccessories(): Promise<void> {
-    await this.store.load(this.configData.alarms.map((alarm) => alarm.id));
+    const activeIds = this.configData.alarms.map((alarm) => alarm.id);
+    await this.store.load(this.deferCleanup ? null : [...activeIds, ...this.skippedIds]);
     const expectedUUIDs = new Set<string>();
 
     for (const alarm of this.configData.alarms) {
@@ -89,10 +94,20 @@ export class PersistentAlarmPlatform implements DynamicPlatformPlugin {
       if (alarm.homekitExposure.remainingTime) {
         expectedUUIDs.add(this.registerCountdownValve(alarm));
       }
-      await controller.restore();
+      try {
+        await controller.restore();
+      } catch (error) {
+        this.logger.error('[%s] Failed to restore alarm: %s', alarm.id, errorMessage(error));
+      }
     }
 
+    if (this.deferCleanup) {
+      return;
+    }
     for (const [uuid, accessory] of this.accessories) {
+      if (this.skippedIds.has(accessory.context.alarmId)) {
+        continue;
+      }
       if (!expectedUUIDs.has(uuid)) {
         this.logger.info('Removing stale accessory from cache: %s', accessory.displayName);
         this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);

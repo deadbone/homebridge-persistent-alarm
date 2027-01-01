@@ -6,6 +6,8 @@ import { emptyAlarmState } from './state.js';
 import { AlarmScheduler } from './scheduler.js';
 import type { PluginLogger } from '../utils/logger.js';
 
+const MISSED_TRIGGER_GRACE_MS = 60_000;
+
 export interface AlarmControllerCallbacks {
   readonly updateMotion: (detected: boolean) => void;
   readonly updateTriggerSwitch?: (on: boolean) => void;
@@ -51,7 +53,7 @@ export class AlarmController {
 
     if (this.state.triggerAt) {
       if (Date.parse(this.state.triggerAt) <= now.getTime()) {
-        await this.checkTrigger();
+        this.triggerScheduler.scheduleAfter(MISSED_TRIGGER_GRACE_MS);
       } else {
         this.triggerScheduler.schedule(new Date(this.state.triggerAt));
       }
@@ -179,8 +181,8 @@ export class AlarmController {
     }
     this.callbacks.updateMotion(true);
     this.state = { ...this.state, sensorActiveUntil: activeUntil.toISOString() };
-    await this.persist();
     this.sensorScheduler.schedule(activeUntil);
+    await this.persist();
     this.logger.info('[%s] Motion sensor triggered until %s', this.config.id, activeUntil.toISOString());
   }
 

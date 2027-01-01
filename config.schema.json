@@ -34,7 +34,7 @@
               "title": "Stable Alarm ID",
               "type": "string",
               "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$",
-              "description": "Stable internal ID used for persistence and HomeKit UUIDs. Do not change this when renaming an alarm."
+              "description": "Unique, stable internal ID used for persistence and HomeKit UUIDs. Do not change this when renaming an alarm."
             },
             "name": {
               "title": "HomeKit Name",
@@ -44,7 +44,7 @@
               "title": "Delay Before Trigger",
               "type": "object",
               "additionalProperties": false,
-              "description": "Delay before the first trigger and between repeat occurrences.",
+              "description": "Delay before the first trigger and between repeat occurrences. The total delay must be greater than zero.",
               "properties": {
                 "hours": {
                   "title": "Hours",
