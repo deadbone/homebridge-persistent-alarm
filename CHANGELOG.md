@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 — Homebridge transport metadata
+
+- Add the `supports-hap` npm keyword so Homebridge can identify the plugin's HomeKit transport. Runtime behavior and configuration are unchanged.
+
 ## 2026-12-17 — Package metadata and documentation
 
 - Use the public alias for package authorship and copyright. Refer to the manifest for compatibility and to npm for releases.

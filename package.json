@@ -2,7 +2,7 @@
   "name": "homebridge-persistent-alarm",
   "displayName": "Persistent Alarm",
   "type": "module",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "private": false,
   "description": "Homebridge plugin for persistent absolute-time scheduled alarms.",
   "author": "deadbone",
@@ -17,6 +17,7 @@
   },
   "keywords": [
     "homebridge-plugin",
+    "supports-hap",
     "homebridge",
     "homekit",
     "alarm",
