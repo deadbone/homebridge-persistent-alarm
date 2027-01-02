@@ -4,7 +4,7 @@
 
 # homebridge-persistent-alarm
 
-[![verified-by-homebridge](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=for-the-badge&logoColor=%23FFFFFF&logo=homebridge)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
+[![Certified by Homebridge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/homebridge-persistent-alarm.json&style=for-the-badge&logo=homebridge&logoColor=white)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
 
 ## English
 
@@ -225,9 +225,9 @@ npm install -g homebridge-persistent-alarm@beta
 
 The UUID namespace is stable so a future documented migration to `@homebridge-plugins/homebridge-persistent-alarm` can preserve HomeKit accessories.
 
-## Homebridge verification
+## Homebridge certification
 
-This plugin is Verified by Homebridge. Keep package metadata, Homebridge UI schema, documentation, and release notes current for future releases.
+Homebridge [certified Persistent Alarm](https://github.com/homebridge/plugins/issues/1599) on January 2, 2027. Homebridge checks each new stable release automatically. The badge at the top of this page shows the latest result.
 
 # Francais
 
@@ -413,6 +413,6 @@ Les pull requests du meme depot peuvent publier des betas sous le dist-tag `beta
 
 Le namespace UUID est stable pour permettre une future migration documentee vers `@homebridge-plugins/homebridge-persistent-alarm`.
 
-## Verification Homebridge
+## Certification Homebridge
 
-Ce plugin est verifie Homebridge. Gardez les metadonnees du package, le schema Homebridge UI, la documentation et les notes de release a jour pour les prochaines versions.
+Homebridge a [certifié Persistent Alarm](https://github.com/homebridge/plugins/issues/1599) le 2 janvier 2027. Chaque nouvelle version stable est vérifiée automatiquement. Le badge en haut de cette page affiche le dernier résultat.
