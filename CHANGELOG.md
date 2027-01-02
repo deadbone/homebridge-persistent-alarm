@@ -1,6 +1,6 @@
 # Changelog
 
-## 2027-01-01 — Alarm startup and recovery (beta)
+## 2027-01-02 — Alarm startup and recovery
 
 - Skip invalid alarms without stopping Homebridge. Keep their cached accessories and saved schedules. Explain the positive delay requirement in settings.
 - Give the home hub 60 seconds to reconnect before emitting one event for overdue occurrences.
